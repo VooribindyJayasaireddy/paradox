@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Workshop Registration — Paradox</title>
+  <style>
+    :root{
+      --accent: #ff8a00;
+      --bg:#0f0d0e;
+      --panel:#121212;
+      --muted:#9e9e9e;
+      --glass: rgba(255,255,255,0.03);
+      --container-width:1200px;
+    }
+    html,body{height:100%;margin:0;padding:0;font-family: "Segoe UI", Roboto, system-ui, -apple-system, "Helvetica Neue", Arial; background: linear-gradient(90deg,#0c0b0b 0%, #1a1513 100%); color:#fff;overflow-x:hidden;}
+    .wrap{width:100%;height:100vh;margin:0;padding:0;position:relative;display:flex;flex-direction:column;}
+    
+    /* Top navigation */
+    header{display:flex;align-items:center;justify-content:space-between;padding:clamp(16px, 2.5vw, 24px);position:relative;z-index:5;flex-shrink:0}
+    .brand{display:flex;align-items:center;gap:clamp(8px, 1vw, 10px);font-weight:700;letter-spacing:1px;font-size:clamp(14px, 2vw, 18px)}
+    .brand .logo{width:clamp(40px, 5vw, 48px);height:clamp(24px, 3vw, 28px);background:linear-gradient(90deg,#ff8a00,#ffb066);display:inline-flex;align-items:center;justify-content:center;border-radius:4px;color:#111;font-weight:700;font-size:clamp(12px, 1.5vw, 16px)}
+    nav{display:flex;gap:clamp(16px, 2.5vw, 22px);align-items:center;color:rgba(255,255,255,0.85);font-size:clamp(12px, 1.5vw, 16px)}
+    nav a{color:inherit;text-decoration:none;opacity:0.85;position:relative;transition:all 0.3s ease}
+    nav a:hover{opacity:1;transform:translateY(-2px)}
+    nav a::after{content:'';position:absolute;bottom:-8px;left:0;width:0;height:2px;background:var(--accent);transition:width 0.3s ease}
+    nav a:hover::after{width:100%}
+    
+    /* Main content */
+    .main-content{flex:1;display:flex;align-items:center;justify-content:center;padding:clamp(20px, 4vw, 48px);animation:slideInUp 1s ease-out}
+    
+    .form-container{background:var(--glass);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:clamp(32px, 5vw, 48px);max-width:500px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,0.3);animation:popIn 0.6s ease-out 0.3s both}
+    
+    .form-title{font-size:clamp(32px, 5vw, 48px);font-weight:900;text-align:center;margin-bottom:8px;color:#fff;text-transform:uppercase;letter-spacing:2px;font-family: "Impact", "Arial Black", sans-serif}
+    .form-subtitle{text-align:center;color:var(--muted);margin-bottom:clamp(24px, 4vw, 32px);font-size:clamp(14px, 2vw, 16px)}
+    
+    .form-group{margin-bottom:clamp(16px, 3vw, 24px)}
+    .form-label{display:block;margin-bottom:8px;color:#fff;font-weight:600;font-size:clamp(14px, 2vw, 16px)}
+    .form-input{width:100%;padding:clamp(12px, 2vw, 16px);border:2px solid rgba(255,255,255,0.1);border-radius:10px;background:rgba(255,255,255,0.05);color:#fff;font-size:clamp(14px, 2vw, 16px);transition:all 0.3s ease;box-sizing:border-box}
+    .form-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,138,0,0.1);transform:translateY(-2px)}
+    .form-input::placeholder{color:var(--muted)}
+    
+    .submit-btn{width:100%;background:var(--accent);color:#111;padding:clamp(14px, 2.5vw, 18px);border:none;border-radius:10px;font-weight:700;font-size:clamp(16px, 2.5vw, 18px);cursor:pointer;transition:all 0.3s ease;position:relative;overflow:hidden;text-transform:uppercase;letter-spacing:1px}
+    .submit-btn:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(255,138,0,0.4)}
+    .submit-btn:active{transform:translateY(-1px)}
+    .submit-btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent);transition:left 0.5s}
+    .submit-btn:hover::before{left:100%}
+    
+    .back-link{display:inline-flex;align-items:center;gap:8px;color:var(--accent);text-decoration:none;font-weight:600;margin-bottom:clamp(16px, 3vw, 24px);transition:all 0.3s ease}
+    .back-link:hover{transform:translateX(-5px);color:#fff}
+    
+    .success-message{background:rgba(0,255,0,0.1);border:1px solid rgba(0,255,0,0.3);border-radius:10px;padding:16px;margin-top:20px;color:#4ade80;text-align:center;display:none}
+    .error-message{background:rgba(255,0,0,0.1);border:1px solid rgba(255,0,0,0.3);border-radius:10px;padding:16px;margin-top:20px;color:#f87171;text-align:center;display:none}
+    
+    @keyframes slideInUp {
+      from {
+        transform: translateY(50px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    
+    @keyframes popIn {
+      0% {
+        transform: scale(0.8);
+        opacity: 0;
+      }
+      50% {
+        transform: scale(1.02);
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+    
+    /* Responsive */
+    @media (max-width:768px){
+      .form-container{padding:clamp(24px, 4vw, 32px);margin:clamp(16px, 3vw, 24px)}
+      .main-content{padding:clamp(16px, 3vw, 24px)}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" role="main">
+    <header>
+      <div class="brand" aria-label="Workshop brand">
+        <div>Workshop</div>
+      </div>
+      <nav aria-label="Primary Navigation">
+        <a href="index.html">Home</a>
+        <a href="index.html#manga-link">Manga</a>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <div class="form-container">
+        <a href="index.html" class="back-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+          </svg>
+          Back to Home
+        </a>
+        
+        <h1 class="form-title">Join Workshop</h1>
+        <p class="form-subtitle">Register for our Short Film Workshop • September 17&18 • Venue C001</p>
+        
+        <form id="workshop-form">
+          <div class="form-group">
+            <label for="name" class="form-label">Full Name</label>
+            <input type="text" id="name" name="name" class="form-input" placeholder="Enter your full name" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="id-number" class="form-label">ID Number</label>
+            <input type="text" id="id-number" name="id-number" class="form-input" placeholder="Enter your ID number" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="email" class="form-label">Email Address</label>
+            <input type="email" id="email" name="email" class="form-input" placeholder="Enter your email address" required>
+          </div>
+          
+          <button type="submit" class="submit-btn">Register Now</button>
+        </form>
+        
+        <div id="success-message" class="success-message">
+          Registration successful! Your data has been saved.
+        </div>
+        
+        <div id="error-message" class="error-message">
+          Please fill in all fields correctly.
+        </div>
+        
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Function to send data to server
+    async function saveRegistration(data) {
+      try {
+        const response = await fetch('http://54.236.87.170:3000/api/register', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            name: data.name,
+            idNumber: data.idNumber,
+            email: data.email,
+            registrationDate: new Date().toISOString()
+          })
+        });
+        
+        if (response.ok) {
+          return true;
+        } else {
+          throw new Error('Server error');
+        }
+      } catch (error) {
+        console.error('Error saving registration:', error);
+        return false;
+      }
+    }
+    
+    // Form submission handling
+    document.getElementById('workshop-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const formData = new FormData(this);
+      const name = formData.get('name').trim();
+      const idNumber = formData.get('id-number').trim();
+      const email = formData.get('email').trim();
+      
+      // Hide previous messages
+      document.getElementById('success-message').style.display = 'none';
+      document.getElementById('error-message').style.display = 'none';
+      
+      // Validation
+      if (!name || !idNumber || !email) {
+        document.getElementById('error-message').textContent = 'Please fill in all fields';
+        document.getElementById('error-message').style.display = 'block';
+        return;
+      }
+      
+      // Email validation
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        document.getElementById('error-message').textContent = 'Please enter a valid email address';
+        document.getElementById('error-message').style.display = 'block';
+        return;
+      }
+      
+      // Prepare data
+      const registrationData = {
+        name: name,
+        idNumber: idNumber,
+        email: email
+      };
+      
+      // Save to server
+      saveRegistration(registrationData).then(success => {
+        if (success) {
+          // Show success message
+          document.getElementById('success-message').style.display = 'block';
+          
+          // Reset form
+          this.reset();
+          
+          // Hide success message after 5 seconds
+          setTimeout(() => {
+            document.getElementById('success-message').style.display = 'none';
+          }, 5000);
+        } else {
+          document.getElementById('error-message').textContent = 'Error saving registration. Please try again.';
+          document.getElementById('error-message').style.display = 'block';
+        }
+      });
+    });
+    
+    // Add focus animations to inputs
+    const inputs = document.querySelectorAll('.form-input');
+    inputs.forEach(input => {
+      input.addEventListener('focus', function() {
+        this.parentElement.style.transform = 'translateY(-2px)';
+      });
+      
+      input.addEventListener('blur', function() {
+        this.parentElement.style.transform = 'translateY(0)';
+      });
+    });
+    
+  </script>
+</body>
+</html>

@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cinema Club — Black Clover (mock)</title>
+  <style>
+    :root{
+      --accent: #ff8a00;
+      --bg:#0f0d0e;
+      --panel:#121212;
+      --muted:#9e9e9e;
+      --glass: rgba(255,255,255,0.03);
+      --container-width:1200px;
+    }
+    html,body{height:100%;margin:0;padding:0;font-family: "Segoe UI", Roboto, system-ui, -apple-system, "Helvetica Neue", Arial; background: linear-gradient(90deg,#0c0b0b 0%, #1a1513 100%); color:#fff;overflow-x:hidden;}
+    .wrap{width:100%;height:100vh;margin:0;padding:0;position:relative;display:flex;flex-direction:column;}
+    /* Top navigation */
+    header{display:flex;align-items:center;justify-content:space-between;padding:clamp(16px, 2.5vw, 24px);position:relative;z-index:5;flex-shrink:0}
+    .brand{display:flex;align-items:center;gap:clamp(8px, 1vw, 10px);font-weight:700;letter-spacing:1px;font-size:clamp(14px, 2vw, 18px)}
+    .brand .logo{width:clamp(40px, 5vw, 48px);height:clamp(24px, 3vw, 28px);background:linear-gradient(90deg,#ff8a00,#ffb066);display:inline-flex;align-items:center;justify-content:center;border-radius:4px;color:#111;font-weight:700;font-size:clamp(12px, 1.5vw, 16px)}
+    nav{display:flex;gap:clamp(16px, 2.5vw, 22px);align-items:center;color:rgba(255,255,255,0.85);font-size:clamp(12px, 1.5vw, 16px)}
+    nav a{color:inherit;text-decoration:none;opacity:0.85;position:relative;transition:all 0.3s ease}
+    nav a:hover{opacity:1;transform:translateY(-2px)}
+    nav a::after{content:'';position:absolute;bottom:-8px;left:0;width:0;height:2px;background:var(--accent);transition:width 0.3s ease}
+    nav a:hover::after{width:100%}
+    .sign{background:var(--accent);padding:clamp(6px, 1vw, 12px);border-radius:16px;color:#fff;font-weight:600;font-size:clamp(12px, 1.5vw, 16px);transition:all 0.3s ease;cursor:pointer}
+    .sign:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(255,138,0,0.3)}
+    /* Hero area - split layout */
+    .hero{display:grid;grid-template-columns: 1.1fr .9fr;gap:0;align-items:stretch;flex:1;min-height:0;border-radius:0;overflow:hidden;margin:0;position:relative;background:url('gemini.png') right/contain no-repeat, #000;background-attachment:fixed;image-rendering:high-quality;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+    /* left big area */
+    .hero-left{padding:clamp(20px, 4vw, 48px);background:transparent;display:flex;flex-direction:column;justify-content:center;position:relative;animation:slideInLeft 1s ease-out}
+    .title{font-size:clamp(48px, 8vw, 92px);font-weight:900;letter-spacing:clamp(2px, 0.5vw, 6px);margin:0 0 12px 0;color:#ddd;text-transform:uppercase;font-family: "Impact", "Arial Black", sans-serif;animation:fadeInUp 1.2s ease-out 0.3s both}
+    .meta{display:flex;gap:24px;align-items:center;margin-top:18px;color:var(--muted);font-weight:600}
+    .btn-book{background:var(--accent);color:#111;padding:clamp(10px, 1.5vw, 22px);border-radius:10px;border:none;font-weight:700;cursor:pointer;font-size:clamp(12px, 1.5vw, 16px);transition:all 0.3s ease;position:relative;overflow:hidden}
+    .btn-book:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(255,138,0,0.4)}
+    .btn-book:active{transform:translateY(-1px)}
+    .btn-book::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent);transition:left 0.5s}
+    .btn-book:hover::before{left:100%}
+    /* left bottom area for social icons */
+    .left-bottom{position:absolute;left:clamp(20px, 3vw, 36px);bottom:clamp(12px, 2vw, 18px);display:flex;gap:clamp(8px, 1.5vw, 14px);align-items:center}
+    .social{width:clamp(24px, 3vw, 28px);height:clamp(24px, 3vw, 28px);border-radius:50%;background:rgba(255,255,255,0.06);display:inline-flex;align-items:center;justify-content:center;font-size:clamp(12px, 1.5vw, 14px);color:var(--muted);transition:all 0.3s ease;cursor:pointer}
+    .social:hover{background:var(--accent);color:#111;transform:translateY(-3px) scale(1.1);box-shadow:0 4px 12px rgba(255,138,0,0.3)}
+    /* Right area - big portrait placeholder */
+    .hero-right{background:transparent;display:flex;align-items:center;justify-content:center;position:relative;padding:clamp(16px, 3vw, 28px);animation:slideInRight 1s ease-out 0.2s both}
+    .portrait-box{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+    .watch-trailer-section{position:absolute;bottom:clamp(8px, 1.5vw, 16px);right:clamp(8px, 1.5vw, 16px);display:flex;flex-direction:column;align-items:center;gap:clamp(4px, 0.8vw, 6px)}
+    /* rectangular watch now button */
+    .watch-now-box{
+      background:transparent;color:var(--accent);padding:clamp(8px, 1.5vw, 12px) clamp(16px, 3vw, 24px);border-radius:clamp(8px, 1.5vw, 12px);border:2px solid var(--accent);font-weight:700;cursor:pointer;font-size:clamp(12px, 1.5vw, 16px);text-align:center;transition:all 0.3s ease;
+    }
+    .watch-now-box:hover{background:var(--accent);color:#111;transform:translateY(-2px);box-shadow:0 4px 12px rgba(255,138,0,0.3)}
+    /* pagination controls at bottom */
+    .pagination{position:absolute;left:50%;transform:translateX(-50%);bottom:clamp(8px, 1.5vw, 12px);display:flex;align-items:center;gap:clamp(8px, 1.5vw, 14px);z-index:6;animation:fadeInUp 1s ease-out 0.8s both}
+    .page-arrow{font-size:clamp(20px, 3vw, 28px);cursor:pointer;opacity:0.9;transition:all 0.3s ease}
+    .page-arrow:hover{opacity:1;transform:scale(1.2);color:var(--accent)}
+    .page-dots{display:flex;gap:clamp(6px, 1vw, 10px);align-items:center}
+    .page-dots button{background:none;border:none;color:var(--muted);font-weight:800;cursor:pointer;padding:clamp(4px, 0.8vw, 8px);border-radius:6px;font-size:clamp(10px, 1.2vw, 12px);transition:all 0.3s ease;position:relative;overflow:hidden}
+    .page-dots button:hover{transform:translateY(-2px);color:var(--accent)}
+    .page-dots button.active{color:var(--accent);background:rgba(255,138,0,0.07);transform:scale(1.1)}
+    .page-dots button::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:rgba(255,138,0,0.1);transition:left 0.3s}
+    .page-dots button:hover::before{left:0}
+    /* small emblem */
+    .emblem{position:absolute;left:18%;bottom:22%;transform:translateX(-40%);width:clamp(60px, 8vw, 86px);height:clamp(60px, 8vw, 86px);border-radius:8px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.2));display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--accent);opacity:0.95;font-size:clamp(24px, 4vw, 36px);animation:float 3s ease-in-out infinite;cursor:pointer;transition:all 0.3s ease}
+    .emblem:hover{transform:translateX(-40%) scale(1.1);box-shadow:0 8px 20px rgba(255,138,0,0.3)}
+    /* Manga popup modal */
+    .manga-modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(5px);
+      animation: fadeIn 0.3s ease-out;
+    }
+    
+    .manga-modal.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .manga-content {
+      position: relative;
+      max-width: 95%;
+      max-height: 95%;
+      border: 4px solid var(--accent);
+      border-radius: 20px;
+      box-shadow: 0 0 30px rgba(255, 138, 0, 0.5), 0 0 60px rgba(255, 138, 0, 0.3);
+      animation: popIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      overflow: auto;
+    }
+    
+    .manga-content img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 16px;
+    }
+    
+    .manga-close {
+      position: absolute;
+      top: -15px;
+      right: -15px;
+      width: 40px;
+      height: 40px;
+      background: var(--accent);
+      border: none;
+      border-radius: 50%;
+      color: #111;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(255, 138, 0, 0.4);
+    }
+    
+    .manga-close:hover {
+      transform: scale(1.1) rotate(90deg);
+      box-shadow: 0 6px 20px rgba(255, 138, 0, 0.6);
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    @keyframes popIn {
+      0% {
+        transform: scale(0.3) rotate(-10deg);
+        opacity: 0;
+      }
+      50% {
+        transform: scale(1.05) rotate(2deg);
+      }
+      100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+      }
+    }
+    
+    @keyframes float {
+      0%, 100% {
+        transform: translateX(-40%) translateY(0px);
+      }
+      50% {
+        transform: translateX(-40%) translateY(-10px);
+      }
+    }
+    
+    @keyframes slideInLeft {
+      from {
+        transform: translateX(-100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    
+    @keyframes slideInRight {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        transform: translateY(30px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    
+    /* responsive tweaks */
+    @media (max-width:900px){
+      .hero{grid-template-columns:1fr;flex:1}
+      .title{font-size:48px}
+      .hero-left{padding:20px}
+      .brand{font-size:14px}
+      .pagination{bottom:6px}
+      header{padding:16px 20px}
+      .manga-content{max-width: 95%; max-height: 80%;}
+      .manga-close{width: 35px; height: 35px; font-size: 18px;}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" role="main">
+    <header>
+      <div class="brand" aria-label="Workshop brand">
+        <div>Workshop</div>
+      </div>
+        <nav aria-label="Primary Navigation">
+          <a href="#">Home</a>
+          <a href="#" id="manga-link">Manga</a>
+        </nav>
+    </header>
+
+    <section class="hero" aria-label="Featured movie">
+      <div class="hero-left" aria-hidden="false">
+        <h1 class="title">Paradox</h1>
+        <p style="max-width:480px;color:var(--muted);line-height:1.45">
+          Watch and join our short film workshop. Learn filmmaking techniques, storytelling, and production skills. Create your own short films with expert guidance and hands-on experience.
+        </p>
+
+        <div style="margin-top:26px;display:flex;gap:18px;align-items:center">
+          <a href="workshopform.html" class="btn-book" aria-label="Join workshop">Join workshop</a>
+          <div style="color:var(--muted)">
+            <div style="font-weight:700">September 17&18</div>
+            <div style="font-size:13px">venue C001</div>
+          </div>
+        </div>
+
+        <div class="left-bottom" aria-hidden="true">
+          <div class="social">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+            </svg>
+          </div>
+          <div class="social">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
+            </svg>
+          </div>
+          <div class="social">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-right" aria-hidden="true">
+        <div class="portrait-box">
+          <!-- large mock portrait block without image -->
+          <div style="width:96%;height:88%;border-radius:8px;background:transparent;display:flex;align-items:center;justify-content:center;position:relative;">
+            <div class="watch-trailer-section">
+              <a href="https://www.youtube.com" target="_blank" class="watch-now-box" role="button" aria-label="Watch Now">Watch Now</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pagination" role="navigation" aria-label="Hero pagination">
+        <div class="page-arrow" id="prev">&#8592;</div>
+        <div class="page-dots" id="dots">
+          <button class="active">01</button>
+          <button>02</button>
+          <button>03</button>
+          <button>04</button>
+        </div>
+        <div class="page-arrow" id="next">&#8594;</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Manga Modal -->
+  <div id="manga-modal" class="manga-modal">
+    <div class="manga-content">
+      <button class="manga-close" id="manga-close">&times;</button>
+      <img src="hi.jpg" alt="Manga Image">
+    </div>
+  </div>
+
+<script>
+  // Small interactive touches to mimic the original behaviour.
+  const dots = document.querySelectorAll('#dots button');
+  dots.forEach((b,i)=> b.addEventListener('click', ()=>{
+    dots.forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    
+    // If button 02 is clicked, open manga modal
+    if (b.textContent === '02') {
+      mangaModal.classList.add('show');
+      document.body.style.overflow = 'hidden';
+    }
+    
+    // If button 03 is clicked, redirect to YouTube
+    if (b.textContent === '03') {
+      window.open('https://www.youtube.com', '_blank');
+    }
+    
+    // If button 04 is clicked, open workshop form
+    if (b.textContent === '04') {
+      window.location.href = 'workshopform.html';
+    }
+  }));
+  document.getElementById('prev').addEventListener('click', ()=>{
+    let idx = Array.from(dots).findIndex(d=>d.classList.contains('active'));
+    if(idx>0){ dots[idx-1].click(); }
+  });
+  document.getElementById('next').addEventListener('click', ()=>{
+    let idx = Array.from(dots).findIndex(d=>d.classList.contains('active'));
+    if(idx<dots.length-1){ dots[idx+1].click(); }
+  });
+
+  // Manga modal functionality
+  const mangaLink = document.getElementById('manga-link');
+  const mangaModal = document.getElementById('manga-modal');
+  const mangaClose = document.getElementById('manga-close');
+
+  mangaLink.addEventListener('click', (e) => {
+    e.preventDefault();
+    mangaModal.classList.add('show');
+    document.body.style.overflow = 'hidden'; // Prevent background scrolling
+  });
+
+  mangaClose.addEventListener('click', () => {
+    mangaModal.classList.remove('show');
+    document.body.style.overflow = 'auto'; // Restore scrolling
+  });
+
+  // Close modal when clicking outside the image
+  mangaModal.addEventListener('click', (e) => {
+    if (e.target === mangaModal) {
+      mangaModal.classList.remove('show');
+      document.body.style.overflow = 'auto';
+    }
+  });
+
+  // Close modal with Escape key
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && mangaModal.classList.contains('show')) {
+      mangaModal.classList.remove('show');
+      document.body.style.overflow = 'auto';
+    }
+  });
+</script>
+</body>
+</html>
